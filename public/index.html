@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>+1WATCH</title>
+<style>
+  :root {
+    --bg: #08070a;
+    --sidebar: #0d0b10;
+    --surface: #131017;
+    --surface2: #1a1520;
+    --hover: rgba(255, 255, 255, 0.045);
+    --border: rgba(255, 255, 255, 0.075);
+    --text: #f3f4f6;
+    --muted: #8b8d98;
+    --red: #ff3b4d;
+    --red-dim: rgba(255, 59, 77, 0.14);
+    --amber: #ffb020;
+    --green: #38e58d;
+    --cyan: #38bdf8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100vw; height: 100vh; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    user-select: none;
+  }
+
+  /* Custom slim native scrollbars */
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.24); }
+
+  /* Full-screen native app shell */
+  .shell {
+    display: grid;
+    grid-template-columns: 224px 1fr;
+    grid-template-rows: 1fr 28px;
+    width: 100vw; height: 100vh;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    padding: 16px 12px 12px;
+    overflow: hidden;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 11px;
+    padding: 4px 8px 16px; margin-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .logo {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: linear-gradient(135deg, #ff3b4d, #881337);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px; font-weight: 900; letter-spacing: -1px;
+    box-shadow: 0 6px 20px rgba(255, 59, 77, 0.35);
+    flex-shrink: 0;
+  }
+  .brand h1 { font-size: 17px; font-weight: 900; letter-spacing: -0.3px; }
+  .brand h1 span { color: var(--red); }
+  .brand small { display: block; font-size: 10px; color: var(--muted); font-weight: 700; letter-spacing: 0.5px; }
+
+  .nav-lbl {
+    font-size: 10px; font-weight: 800; color: #616470;
+    text-transform: uppercase; letter-spacing: 0.8px;
+    padding: 10px 10px 6px;
+  }
+  .nav { display: flex; flex-direction: column; gap: 3px; }
+  .nav-btn {
+    display: flex; align-items: center; justify-content: space-between;
+    width: 100%; background: transparent; border: 1px solid transparent;
+    color: #c2c5cf; padding: 9px 11px; border-radius: 9px;
+    font-size: 13px; font-weight: 600; cursor: pointer; text-align: left;
+    transition: background 0.12s, color 0.12s;
+  }
+  .nav-btn:hover { background: var(--hover); color: #fff; }
+  .nav-btn.active {
+    background: var(--red-dim); border-color: rgba(255, 59, 77, 0.35); color: #fff; font-weight: 700;
+  }
+  .nav-left { display: flex; align-items: center; gap: 9px; }
+  .cnt {
+    font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 99px;
+    background: rgba(255,255,255,0.08); color: var(--muted);
+  }
+  .cnt.danger { background: var(--red); color: #fff; }
+
+  .side-foot {
+    margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .side-btn {
+    width: 100%; background: var(--surface); border: 1px solid var(--border);
+    color: #d4d7e0; padding: 8px 10px; border-radius: 8px;
+    font-size: 12px; font-weight: 700; cursor: pointer; text-align: center;
+    text-decoration: none; display: block;
+  }
+  .side-btn:hover { border-color: var(--red); color: #fff; }
+
+  /* Main Workspace */
+  .main {
+    display: flex; flex-direction: column; min-width: 0; min-height: 0;
+    background:
+      radial-gradient(circle at 8% 0%, rgba(255, 59, 77, 0.09), transparent 36%),
+      var(--bg);
+  }
+
+  /* Top Command Bar */
+  .topbar {
+    height: 52px; flex-shrink: 0;
+    border-bottom: 1px solid var(--border);
+    background: rgba(13, 11, 16, 0.85);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 18px; gap: 12px;
+  }
+  .top-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .view-title { font-size: 15px; font-weight: 800; white-space: nowrap; }
+  .shield-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+    background: rgba(56, 229, 141, 0.12); border: 1px solid rgba(56, 229, 141, 0.35); color: var(--green);
+    white-space: nowrap;
+  }
+  .shield-pill.threat {
+    background: var(--red-dim); border-color: rgba(255, 59, 77, 0.5); color: #ff6b78;
+  }
+  .pulse { width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
+
+  .top-right { display: flex; align-items: center; gap: 8px; }
+  .search-wrap { position: relative; }
+  .search {
+    background: var(--surface); border: 1px solid var(--border); color: var(--text);
+    padding: 6px 12px; border-radius: 8px; font-size: 12px; width: 230px; outline: none;
+  }
+  .search:focus { border-color: var(--red); }
+  .tbtn {
+    background: var(--surface); border: 1px solid var(--border); color: #e2e4ea;
+    padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .tbtn:hover { border-color: var(--red); color: #fff; }
+  .tbtn.active { border-color: var(--amber); color: var(--amber); }
+
+  /* Split Content + Right Inspector */
+  .content-split {
+    flex: 1; min-height: 0;
+    display: grid; grid-template-columns: 1fr 310px;
+  }
+  .workspace {
+    display: flex; flex-direction: column; min-width: 0; min-height: 0;
+    padding: 14px 16px; gap: 12px; overflow: hidden;
+  }
+
+  /* Compact KPI Strip */
+  .kpis {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; flex-shrink: 0;
+  }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 14px;
+    display: flex; align-items: baseline; justify-content: space-between;
+  }
+  .kpi.danger { border-color: rgba(255, 59, 77, 0.42); background: rgba(255, 59, 77, 0.06); }
+  .kpi .lbl { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+  .kpi .val { font-size: 22px; font-weight: 900; letter-spacing: -0.5px; }
+
+  /* Telemetry Row (Radar Chart + Live Feed) */
+  .telemetry {
+    display: grid; grid-template-columns: 1.35fr 1fr; gap: 10px; flex-shrink: 0; height: 126px;
+  }
+  .panel {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; min-height: 0;
+  }
+  .phdr {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted);
+  }
+  .chart-svg { width: 100%; height: 84px; display: block; }
+  .feed { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; font-size: 11px; }
+  .fev {
+    padding: 4px 7px; border-radius: 6px; background: rgba(255,255,255,0.03);
+    border-left: 2.5px solid var(--cyan); display: flex; justify-content: space-between; gap: 6px;
+  }
+  .fev.high_risk { border-left-color: var(--red); background: rgba(255, 59, 77, 0.1); color: #ff8a95; }
+  .fev.closed { border-left-color: #52525b; color: var(--muted); }
+  .fev-t { font-family: Consolas, monospace; font-size: 10px; color: var(--muted); flex-shrink: 0; }
+
+  /* Scrollable Native Data Grid */
+  .grid-card {
+    flex: 1; min-height: 0;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .grid-scroll { flex: 1; overflow-y: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  thead th {
+    position: sticky; top: 0; z-index: 2;
+    text-align: left; padding: 9px 12px; font-size: 10px; text-transform: uppercase;
+    letter-spacing: 0.6px; color: var(--muted); background: #0e0c12;
+    border-bottom: 1px solid var(--border);
+  }
+  tbody tr { cursor: pointer; transition: background 0.1s; }
+  tbody tr:hover { background: var(--hover); }
+  tbody tr.selected { background: rgba(255, 59, 77, 0.16) !important; }
+  tbody tr.row-high { background: rgba(255, 59, 77, 0.07); }
+  tbody tr.row-medium { background: rgba(255, 176, 32, 0.04); }
+  tbody tr.row-trusted { opacity: 0.55; }
+  td { padding: 8px 12px; border-bottom: 1px solid rgba(255,255,255,0.04); white-space: nowrap; }
+  .mono { font-family: Consolas, monospace; user-select: text; }
+  .app-cell { font-weight: 700; color: #fff; display: flex; align-items: center; gap: 6px; }
+  .sig { font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 4px; }
+  .sig.ok { background: rgba(56, 229, 141, 0.14); color: var(--green); }
+  .sig.bad { background: rgba(255, 59, 77, 0.22); color: #ff6b78; }
+  .badge {
+    display: inline-block; padding: 2px 7px; border-radius: 5px;
+    font-size: 10px; font-weight: 800; text-transform: uppercase;
+  }
+  .badge.high { background: rgba(255, 59, 77, 0.22); color: #ff6b78; }
+  .badge.medium { background: rgba(255, 176, 32, 0.18); color: #ffd166; }
+  .badge.low { background: rgba(56, 229, 141, 0.12); color: var(--green); }
+
+  /* Right Inspector Drawer */
+  .inspector {
+    background: var(--sidebar); border-left: 1px solid var(--border);
+    padding: 16px 14px; display: flex; flex-direction: column; gap: 14px;
+    overflow-y: auto;
+  }
+  .ins-title {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.7px; color: var(--muted);
+    padding-bottom: 8px; border-bottom: 1px solid var(--border);
+  }
+  .ins-empty {
+    margin: auto; text-align: center; color: #616470; font-size: 12px; padding: 20px;
+  }
+  .ins-proc { font-size: 18px; font-weight: 900; word-break: break-word; }
+  .ins-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .gauge { height: 7px; border-radius: 99px; background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 6px; }
+  .gauge > i { display: block; height: 100%; border-radius: 99px; }
+  .kv { display: flex; flex-direction: column; gap: 4px; }
+  .kv .k { font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--muted); letter-spacing: 0.5px; }
+  .kv .v {
+    font-family: Consolas, monospace; font-size: 11px; color: #e2e4ea;
+    background: var(--surface); border: 1px solid var(--border);
+    padding: 7px 9px; border-radius: 7px; word-break: break-all; user-select: text;
+  }
+  .reason-item {
+    font-size: 11px; color: #ff8a95; background: rgba(255, 59, 77, 0.1);
+    border-left: 3px solid var(--red); padding: 6px 8px; border-radius: 6px;
+  }
+  .ins-actions { display: flex; flex-direction: column; gap: 7px; margin-top: 4px; }
+  .ins-btn {
+    width: 100%; padding: 8px 10px; border-radius: 8px; font-size: 12px; font-weight: 700;
+    border: 1px solid var(--border); background: var(--surface2); color: #fff; cursor: pointer;
+  }
+  .ins-btn:hover { border-color: var(--red); }
+  .ins-btn.primary { background: rgba(255, 59, 77, 0.18); border-color: rgba(255, 59, 77, 0.5); }
+
+  /* Bottom Status Bar (VS Code style) */
+  .statusbar {
+    grid-column: 1 / -1;
+    background: #0a080d; border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 14px; font-size: 11px; color: var(--muted);
+  }
+  .sb-group { display: flex; align-items: center; gap: 14px; }
+  .sb-live { color: var(--green); font-weight: 700; }
+  .sb-demo { color: var(--cyan); font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <!-- Left Native Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">+1</div>
+      <div>
+        <h1>+1<span>WATCH</span></h1>
+        <small id="appEdition">NETWORK INSPECTOR</small>
+      </div>
+    </div>
+
+    <div class="nav-lbl">Monitor</div>
+    <nav class="nav">
+      <button class="nav-btn active" data-view="all"><span class="nav-left">📡 Live Radar</span><span class="cnt" id="cAll">0</span></button>
+      <button class="nav-btn" data-view="flagged"><span class="nav-left">🚨 Threats</span><span class="cnt" id="cFlag">0</span></button>
+      <button class="nav-btn" data-view="outbound"><span class="nav-left">🌐 Outbound</span><span class="cnt" id="cOut">0</span></button>
+      <button class="nav-btn" data-view="listen"><span class="nav-left">🔌 Listening</span><span class="cnt" id="cListen">0</span></button>
+      <button class="nav-btn" data-view="trusted"><span class="nav-left">✅ Trusted</span><span class="cnt" id="cTrust">0</span></button>
+    </nav>
+
+    <div class="side-foot">
+      <button class="side-btn" id="modeToggleBtn" type="button" style="display:none">Switch to Demo</button>
+      <a class="side-btn" id="exportBtn" href="/api/export">Export JSON Report</a>
+    </div>
+  </aside>
+
+  <!-- Center + Right Workspace -->
+  <div class="main">
+    <header class="topbar">
+      <div class="top-left">
+        <div class="view-title" id="viewTitle">Live Radar</div>
+        <div class="shield-pill" id="shieldPill"><span class="pulse"></span><span id="shieldText">Scanning...</span></div>
+      </div>
+      <div class="top-right">
+        <input class="search" id="searchBox" placeholder="Search app, IP, port, signer..." />
+        <button class="tbtn" id="pauseBtn" type="button">Pause</button>
+        <button class="tbtn" id="scanBtn" type="button">Scan</button>
+      </div>
+    </header>
+
+    <div class="content-split">
+      <section class="workspace">
+        <div class="kpis">
+          <div class="kpi danger"><span class="lbl">High Risk</span><span class="val" style="color:var(--red)" id="kHigh">0</span></div>
+          <div class="kpi"><span class="lbl">Warnings</span><span class="val" style="color:var(--amber)" id="kMed">0</span></div>
+          <div class="kpi"><span class="lbl">Outbound</span><span class="val" style="color:var(--cyan)" id="kOut">0</span></div>
+          <div class="kpi"><span class="lbl">Apps</span><span class="val" style="color:var(--green)" id="kApps">0</span></div>
+        </div>
+
+        <div class="telemetry">
+          <div class="panel">
+            <div class="phdr">
+              <span>Live Socket Activity</span>
+              <span><b style="color:var(--cyan)">● Outbound</b> &nbsp; <b style="color:var(--red)">● High-Risk</b></span>
+            </div>
+            <div id="activityChart"></div>
+          </div>
+          <div class="panel">
+            <div class="phdr"><span>Event Feed</span><span id="evCount">0 events</span></div>
+            <div class="feed" id="timeline"></div>
+          </div>
+        </div>
+
+        <div class="grid-card">
+          <div class="grid-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:92px">Risk</th>
+                  <th>Process</th>
+                  <th>Remote Endpoint</th>
+                  <th style="width:90px">Local</th>
+                  <th style="width:95px">State</th>
+                </tr>
+              </thead>
+              <tbody id="tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Process Inspector Drawer -->
+      <aside class="inspector" id="inspector">
+        <div class="ins-title">Process Inspector</div>
+        <div class="ins-empty">Click any connection row to inspect its signature, path, risk factors, and reverse DNS.</div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Native Bottom Status Bar -->
+  <footer class="statusbar">
+    <div class="sb-group">
+      <span id="sbMode" class="sb-live">● CONNECTING</span>
+      <span id="sbStats">0 connections</span>
+    </div>
+    <div class="sb-group">
+      <span id="sbUpdated">Waiting for first scan...</span>
+      <span>Auto-refresh 3s</span>
+    </div>
+  </footer>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
+

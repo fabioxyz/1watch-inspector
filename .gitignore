@@ -1,0 +1,9 @@
+node_modules/
+.env
+data/
+whitelist.json
+dist/
+src-tauri/target/
+*.log
+.DS_Store
+YOUTUBE_UPLOAD_*.md
